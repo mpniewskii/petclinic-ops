@@ -41,5 +41,23 @@ pipeline {
                 }
             }
         }
+
+        stage('Build') {
+            steps {
+                dir('app') {
+                    script {
+                        def mavenCmd = isUnix()
+                            ? 'sh ./mvnw clean package "-Dtest=!PostgresIntegrationTests,!MySqlIntegrationTests"'
+                            : 'mvnw.cmd clean package "-Dtest=!PostgresIntegrationTests,!MySqlIntegrationTests"'
+                        runCommand(mavenCmd)
+                    }
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'app/target/surefire-reports/*.xml'
+                }
+            }
+        }
     }
 }
