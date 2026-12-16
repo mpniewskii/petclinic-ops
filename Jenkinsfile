@@ -20,6 +20,7 @@ pipeline {
 
     environment {
         DOCKER_IMAGE = "petclinic:${env.BUILD_NUMBER}"
+        PROXY_IMAGE = "burger-proxy:${env.BUILD_NUMBER}"
     }
 
     stages {
@@ -106,6 +107,18 @@ pipeline {
             steps {
                 script {
                     runCommand('docker run --rm --network burger-net curlimages/curl:8.18.0 --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://burger-petclinic:8080/actuator/health')
+                }
+            }
+        }
+
+        stage('Proxy') {
+            steps {
+                script {
+                    echo "Budowanie obrazu proxy: ${env.PROXY_IMAGE}"
+                    docker.build(env.PROXY_IMAGE, 'nginx')
+                    runCommand("docker run --rm --network burger-net ${env.PROXY_IMAGE} nginx -t")
+                    runCommand("docker rm -f burger-proxy", true)
+                    runCommand("docker run -d --name burger-proxy --network burger-net -p 127.0.0.1:8091:80 ${env.PROXY_IMAGE}")
                 }
             }
         }
