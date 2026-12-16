@@ -18,6 +18,10 @@ pipeline {
         jdk 'Java'
     }
 
+    environment {
+        DOCKER_IMAGE = "petclinic:${env.BUILD_NUMBER}"
+    }
+
     stages {
         stage('Operations') {
             steps {
@@ -56,6 +60,15 @@ pipeline {
             post {
                 always {
                     junit allowEmptyResults: true, testResults: 'app/target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('Image') {
+            steps {
+                script {
+                    echo "Budowanie obrazu: ${env.DOCKER_IMAGE}"
+                    docker.build(env.DOCKER_IMAGE)
                 }
             }
         }
