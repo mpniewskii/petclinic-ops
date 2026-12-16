@@ -73,11 +73,22 @@ pipeline {
             }
         }
 
+        stage('Network') {
+            steps {
+                script {
+                    def networkStatus = runCommand('docker network inspect burger-net', true)
+                    if (networkStatus != 0) {
+                        runCommand('docker network create burger-net')
+                    }
+                }
+            }
+        }
+
         stage('Run') {
             steps {
                 script {
                     runCommand("docker rm -f burger-petclinic", true)
-                    runCommand("docker run -d --name burger-petclinic -p 127.0.0.1:8090:8080 -e MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health ${env.DOCKER_IMAGE}")
+                    runCommand("docker run -d --name burger-petclinic --network burger-net -p 127.0.0.1:8090:8080 -e MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health ${env.DOCKER_IMAGE}")
                 }
             }
         }
@@ -87,6 +98,14 @@ pipeline {
                 script {
                     runCommand('docker ps --filter "name=burger-petclinic"')
                     echo "Pipeline przeszedl do etapu After Run - kontener burger-petclinic dziala w tle."
+                }
+            }
+        }
+
+        stage('Connection') {
+            steps {
+                script {
+                    runCommand('docker run --rm --network burger-net curlimages/curl:8.18.0 --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://burger-petclinic:8080/actuator/health')
                 }
             }
         }
