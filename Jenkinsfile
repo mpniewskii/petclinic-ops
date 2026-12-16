@@ -32,5 +32,14 @@ pipeline {
                 }
             }
         }
+
+        stage('Environment') {
+            steps {
+                script {
+                    runCommand('java -version')
+                    runCommand('docker version')
+                }
+            }
+        }
     }
 }
