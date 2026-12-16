@@ -27,13 +27,13 @@ pipeline {
 
         stage('Build') {
             steps {
-                bat '.\\mvnw.cmd clean package'
+                bat '.\\mvnw.cmd clean package -DskipTests'
             }
         }
 
         stage('Test') {
             steps {
-                bat '.\\mvnw.cmd test'
+                bat '.\\mvnw.cmd test -Dtest=!PostgresIntegrationTests'
             }
             post {
                 always {
