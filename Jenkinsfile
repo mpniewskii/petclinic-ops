@@ -81,5 +81,14 @@ pipeline {
                 }
             }
         }
+
+        stage('After Run') {
+            steps {
+                script {
+                    runCommand('docker ps --filter "name=burger-petclinic"')
+                    echo "Pipeline przeszedl do etapu After Run - kontener burger-petclinic dziala w tle."
+                }
+            }
+        }
     }
 }
