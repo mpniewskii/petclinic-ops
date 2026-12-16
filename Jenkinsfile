@@ -1,43 +1,34 @@
+def runCommand(String command, boolean returnStatus = false) {
+    if (isUnix()) {
+        return sh(script: command, returnStatus: returnStatus)
+    } else {
+        return bat(script: command, returnStatus: returnStatus)
+    }
+}
+
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+    }
+
     tools {
-        maven 'Maven' // Skonfigurowane w globalnej konfiguracji narzędzi Jenkins jako 'maven'
-        jdk 'Java' // Skonfigurowane w globalnej konfiguracji narzędzi Jenkins jako 'java'
+        jdk 'Java'
     }
-
-    environment {
-        // Zdefiniowanie JAVA_HOME może być opcjonalne, w zależności od konfiguracji Jenkinsa.
-        JAVA_HOME = tool 'Java'
-    }
-
 
     stages {
-        stage('Initialize') {
+        stage('Operations') {
             steps {
-                bat 'echo Pipeline started'
+                checkout scm
             }
         }
 
-        stage('Checkout') {
+        stage('Application') {
             steps {
-                git url: 'https://github.com/spring-projects/spring-petclinic.git', branch: 'main'
-            }
-        }
-
-        stage('Build') {
-            steps {
-                bat '.\\mvnw.cmd clean package -DskipTests'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                bat '.\\mvnw.cmd test -Dtest=!PostgresIntegrationTests'
-            }
-            post {
-                always {
-                    junit 'target\\surefire-reports\\*.xml' // Publikuje raport wyników testu JUnit
+                dir('app') {
+                    git url: 'https://github.com/spring-projects/spring-petclinic.git', branch: 'main'
                 }
             }
         }
